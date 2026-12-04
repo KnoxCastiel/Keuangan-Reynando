@@ -10,10 +10,10 @@
     tailwind.config = { darkMode: 'class' };
   </script>
 </head>
-<body class="bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-28 transition-colors">
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-24 transition-colors">
 
-  <!-- Header -->
-  <header class="sticky top-0 z-20 bg-white/80 dark:bg-slate-900/80 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+  <!-- Header Profesional dengan Tombol Garis 3 di Pojok Kanan Atas -->
+  <header class="sticky top-0 z-20 bg-white/85 dark:bg-slate-900/85 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white font-bold flex items-center justify-center text-lg shadow">Rp</div>
       <div>
@@ -23,15 +23,48 @@
         </p>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-semibold hover:opacity-90">
-        📥 CSV
-      </button>
-      <button onclick="toggleTheme()" id="themeBtn" class="w-9 h-9 rounded-lg bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-base">
-        ☀️
-      </button>
-    </div>
+
+    <!-- Tombol Hamburger (Garis 3) -->
+    <button onclick="toggleMenu()" aria-label="Buka Menu" class="w-10 h-10 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 flex flex-col items-center justify-center gap-1.5 transition">
+      <span class="w-5 h-0.5 bg-slate-700 dark:bg-slate-200 rounded"></span>
+      <span class="w-5 h-0.5 bg-slate-700 dark:bg-slate-200 rounded"></span>
+      <span class="w-5 h-0.5 bg-slate-700 dark:bg-slate-200 rounded"></span>
+    </button>
   </header>
+
+  <!-- Drawer Menu Samping (Muncul saat Garis 3 diklik) -->
+  <div id="menuOverlay" onclick="toggleMenu()" class="hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-xs transition-opacity"></div>
+  <aside id="sideDrawer" class="fixed top-0 right-0 z-40 h-full w-64 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-200 flex flex-col justify-between p-5">
+    <div class="space-y-6">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+        <span class="font-bold text-sm tracking-wide uppercase text-slate-400">Menu Navigasi</span>
+        <button onclick="toggleMenu()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 flex items-center justify-center">✕</button>
+      </div>
+
+      <nav class="space-y-2">
+        <button onclick="switchPage('beranda')" id="nav-beranda" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl bg-emerald-500/15 text-emerald-500 font-bold text-sm text-left transition">
+          <span>Beranda</span>
+        </button>
+        <button onclick="switchPage('analisis')" id="nav-analisis" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm text-left transition">
+          <span>Analisis Bulanan</span>
+        </button>
+      </nav>
+
+      <div class="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-2">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">Pengaturan & Data</p>
+        <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-sm font-semibold transition">
+          <span class="flex items-center gap-2.5"><span id="themeIcon">☀️</span> <span id="themeLabel">Mode Terang</span></span>
+          <span class="text-xs text-emerald-500 font-bold">Ubah</span>
+        </button>
+        <button onclick="exportCSV(); toggleMenu();" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold text-left transition">
+          <span>📥</span>
+          <span>Ekspor Laporan CSV</span>
+        </button>
+      </div>
+    </div>
+
+    <p class="text-[11px] text-slate-400 text-center">Keuangan Reynando • Google Sheets Sync</p>
+  </aside>
 
   <!-- ==================== HALAMAN 1: BERANDA ==================== -->
   <main id="page-beranda" class="max-w-md mx-auto px-4 pt-4 space-y-4">
@@ -93,12 +126,12 @@
     <section id="listTransaksi" class="space-y-2.5"></section>
   </main>
 
-  <!-- ==================== HALAMAN 2: ANALISIS & PERBANDINGAN ==================== -->
+  <!-- ==================== HALAMAN 2: ANALISIS BULANAN ==================== -->
   <main id="page-analisis" class="hidden max-w-md mx-auto px-4 pt-4 space-y-4">
     <!-- Pemilih Bulan (12 Bulan Terakhir) -->
     <section class="rounded-2xl p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
       <div>
-        <h2 class="text-sm font-bold">Perbandingan Bulanan</h2>
+        <h2 class="text-sm font-bold">Analisis Bulanan</h2>
         <p class="text-xs text-slate-400">Pilih bulan (12 bulan terakhir)</p>
       </div>
       <select id="selectBulanAnalisis" onchange="renderAnalisis()" class="bg-slate-100 dark:bg-slate-800 text-xs font-semibold rounded-xl px-3 py-2 border border-slate-200 dark:border-slate-700 outline-none"></select>
@@ -130,9 +163,9 @@
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Arus Transaksi per Tanggal</h3>
           <p class="text-[11px] text-slate-400">Hanya tanggal yang memiliki transaksi</p>
         </div>
-        <div class="text-[10px] space-y-0.5 text-right">
-          <div class="flex items-center justify-end gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#22c55e] inline-block"></span> Masuk (Atas)</div>
-          <div class="flex items-center justify-end gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#047857] inline-block"></span> Keluar (Bawah)</div>
+        <div class="text-[10px] space-y-1 text-right">
+          <div class="flex items-center justify-end gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#4ade80] inline-block"></span> Masuk (Atas)</div>
+          <div class="flex items-center justify-end gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#10b981] border border-emerald-200/40 inline-block"></span> Keluar (Bawah)</div>
         </div>
       </div>
       <div class="h-64 flex items-center justify-center">
@@ -142,24 +175,10 @@
   </main>
 
   <!-- Tombol Tambah Manual -->
-  <button onclick="openModal()" class="fixed bottom-20 right-5 z-20 w-13 h-13 p-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-2xl shadow-xl flex items-center justify-center leading-none">+</button>
-
-  <!-- Navigasi Bawah (Pindah Halaman) -->
-  <nav class="fixed bottom-0 inset-x-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800">
-    <div class="max-w-md mx-auto grid grid-cols-2">
-      <button onclick="switchPage('beranda')" id="nav-beranda" class="py-3 flex flex-col items-center justify-center text-emerald-500 font-bold text-xs gap-0.5">
-        <span class="text-base">🏠</span>
-        <span>Beranda</span>
-      </button>
-      <button onclick="switchPage('analisis')" id="nav-analisis" class="py-3 flex flex-col items-center justify-center text-slate-400 font-semibold text-xs gap-0.5">
-        <span class="text-base">📊</span>
-        <span>Analisis 12 Bulan</span>
-      </button>
-    </div>
-  </nav>
+  <button onclick="openModal()" class="fixed bottom-6 right-5 z-20 w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-3xl shadow-xl flex items-center justify-center leading-none">+</button>
 
   <!-- Modal Tambah -->
-  <div id="modalForm" class="hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+  <div id="modalForm" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
       <div class="flex justify-between items-center">
         <h3 class="font-bold text-base">Catat Transaksi Manual</h3>
@@ -183,7 +202,7 @@
       'Transportasi': '#3b82f6',
       'Belanja': '#f59e0b',
       'Tagihan & Utilitas': '#8b5cf6',
-      'Investasi': '#06b6d4',
+      'Tabungan & Sedekah': '#06b6d4',
       'Lainnya': '#94a3b8',
       'Gaji': '#10b981',
       'Bonus': '#84cc16',
@@ -201,19 +220,31 @@
     let chartInstance = null;
     let barChartInstance = null;
 
+    function toggleMenu() {
+      const drawer = document.getElementById('sideDrawer');
+      const overlay = document.getElementById('menuOverlay');
+      const isClosed = drawer.classList.contains('translate-x-full');
+      if (isClosed) {
+        drawer.classList.remove('translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        drawer.classList.add('translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
     function switchPage(page) {
       currentPage = page;
       document.getElementById('page-beranda').classList.toggle('hidden', page !== 'beranda');
       document.getElementById('page-analisis').classList.toggle('hidden', page !== 'analisis');
 
-      document.getElementById('nav-beranda').className = page === 'beranda'
-        ? 'py-3 flex flex-col items-center justify-center text-emerald-500 font-bold text-xs gap-0.5'
-        : 'py-3 flex flex-col items-center justify-center text-slate-400 font-semibold text-xs gap-0.5';
+      const activeClass = 'w-full flex items-center gap-3 px-3.5 py-3 rounded-xl bg-emerald-500/15 text-emerald-500 font-bold text-sm text-left transition';
+      const inactiveClass = 'w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm text-left transition';
 
-      document.getElementById('nav-analisis').className = page === 'analisis'
-        ? 'py-3 flex flex-col items-center justify-center text-emerald-500 font-bold text-xs gap-0.5'
-        : 'py-3 flex flex-col items-center justify-center text-slate-400 font-semibold text-xs gap-0.5';
+      document.getElementById('nav-beranda').className = page === 'beranda' ? activeClass : inactiveClass;
+      document.getElementById('nav-analisis').className = page === 'analisis' ? activeClass : inactiveClass;
 
+      toggleMenu();
       if (page === 'analisis') renderAnalisis();
     }
 
@@ -232,19 +263,24 @@
       }
     }
 
+    function updateThemeUI(isDark) {
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+    }
+
     function toggleTheme() {
       const html = document.documentElement;
       html.classList.toggle('dark');
       const isDark = html.classList.contains('dark');
       localStorage.setItem('theme', isDark ? 'dark' : 'light');
-      document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+      updateThemeUI(isDark);
       renderChart(getFilteredData());
       if (currentPage === 'analisis') renderAnalisis();
     }
 
     if (localStorage.getItem('theme') === 'light') {
       document.documentElement.classList.remove('dark');
-      document.getElementById('themeBtn').textContent = '🌙';
+      updateThemeUI(false);
     }
 
     function setFilterTipe(tipe) {
@@ -300,7 +336,7 @@
     function renderPeriodSummary() {
       const now = new Date();
       const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const dayOfWeek = now.getDay() === 0 ? 6 : now.getDay() - 1; // Senin sebagai awal minggu
+      const dayOfWeek = now.getDay() === 0 ? 6 : now.getDay() - 1;
       const startOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek);
       const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
@@ -461,11 +497,11 @@
 
       document.getElementById('ringkasanBanding').innerHTML = `<p>${statusOut}</p><p>${statusIn}</p>`;
 
-      // Chart Balok Divergen (Hanya tanggal yang ada transaksi)
+      // Chart Balok Divergen: Pemasukan ke atas, Pengeluaran ke bawah
       const sortedDates = Object.keys(harianMap).map(Number).sort((a, b) => a - b);
       const labels = sortedDates.map(tgl => `Tgl ${tgl}`);
       const dataMasuk = sortedDates.map(tgl => harianMap[tgl].masuk);
-      const dataKeluar = sortedDates.map(tgl => -harianMap[tgl].keluar); // Negatif agar balok mengarah ke bawah
+      const dataKeluar = sortedDates.map(tgl => -harianMap[tgl].keluar);
 
       const isDark = document.documentElement.classList.contains('dark');
       const textColor = isDark ? '#cbd5e1' : '#334155';
@@ -482,16 +518,22 @@
             {
               label: 'Pemasukan',
               data: labels.length ? dataMasuk : [0],
-              backgroundColor: '#22c55e', // Hijau cerah (ke atas)
-              borderRadius: 6,
-              barPercentage: 0.6
+              backgroundColor: '#4ade80', // Hijau terang (ke atas)
+              borderColor: '#22c55e',
+              borderWidth: 1,
+              borderRadius: { topLeft: 6, topRight: 6, bottomLeft: 0, bottomRight: 0 },
+              borderSkipped: false,
+              maxBarThickness: 44
             },
             {
               label: 'Pengeluaran',
               data: labels.length ? dataKeluar : [0],
-              backgroundColor: '#047857', // Hijau tua emerald (ke bawah)
-              borderRadius: 6,
-              barPercentage: 0.6
+              backgroundColor: '#10b981', // Hijau emerald jelas (ke bawah)
+              borderColor: '#6ee7b7',
+              borderWidth: 1,
+              borderRadius: { topLeft: 0, topRight: 0, bottomLeft: 6, bottomRight: 6 },
+              borderSkipped: false,
+              maxBarThickness: 44
             }
           ]
         },
@@ -501,17 +543,21 @@
           scales: {
             x: {
               stacked: true,
-              ticks: { color: textColor, font: { size: 11 } },
+              ticks: { color: textColor, font: { size: 11, weight: 'bold' } },
               grid: { display: false }
             },
             y: {
               stacked: true,
+              suggestedMin: -300000,
               ticks: {
                 color: textColor,
                 font: { size: 10 },
-                callback: v => 'Rp' + Math.abs(v).toLocaleString('id-ID')
+                callback: v => (v < 0 ? '-Rp' : 'Rp') + Math.abs(v).toLocaleString('id-ID')
               },
-              grid: { color: gridColor }
+              grid: {
+                color: ctx => ctx.tick && ctx.tick.value === 0 ? '#64748b' : gridColor,
+                lineWidth: ctx => ctx.tick && ctx.tick.value === 0 ? 1.5 : 1
+              }
             }
           },
           plugins: {
@@ -565,7 +611,7 @@
       const blob = new Blob([csv], { type: 'text/csv' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'Laporan_KeuanganWA.csv';
+      a.download = 'Laporan_Keuangan_Reynando.csv';
       a.click();
     }
 
