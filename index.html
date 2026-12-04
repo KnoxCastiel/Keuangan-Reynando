@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Keuangan Reynando</title>
+  <title>KeuanganWA</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
@@ -17,9 +17,9 @@
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white font-bold flex items-center justify-center text-lg shadow">Rp</div>
       <div>
-        <h1 class="font-bold text-base leading-tight">Keuangan Reynando</h1>
+        <h1 class="font-bold text-base leading-tight">KeuanganWA</h1>
         <p id="syncStatus" class="text-xs text-emerald-500 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Google Sheets Terhubung
+          <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Menghubungkan...
         </p>
       </div>
     </div>
@@ -59,7 +59,7 @@
 
     <!-- Grafik Kategori -->
     <section class="rounded-2xl p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Ringkasan Kategori Pengeluaran</h2>
+      <h2 id="chartTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Ringkasan Kategori Pengeluaran</h2>
       <div class="h-48 flex items-center justify-center">
         <canvas id="kategoriChart"></canvas>
       </div>
@@ -101,7 +101,25 @@
   </div>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxo9d-hq7LlDREH0eDQOZ3CJCRUl62ajDNHDvkSJBXEKYdR8QlF6pEFG4SuqoJKc95T/exec';
+    const SCRIPT_URL = 'PASTE_WEB_APP_URL_EXEC_ANDA_DI_SINI';
+
+    const WARNA_KATEGORI = {
+      'Makan & Minum': '#f43f5e',       // Merah Muda / Rose
+      'Transportasi': '#3b82f6',        // Biru
+      'Belanja': '#f59e0b',             // Kuning / Amber
+      'Tagihan & Utilitas': '#8b5cf6',  // Ungu
+      'Tabungan & Sedekah': '#06b6d4',  // Cyan
+      'Lainnya': '#94a3b8',             // Abu-abu Slate
+      'Gaji': '#10b981',                // Hijau Emerald
+      'Bonus': '#84cc16',               // Hijau Lime
+      'Usaha': '#14b8a6',               // Teal
+      'Pemasukan Lain': '#22c55e'       // Hijau Terang
+    };
+
+    function getWarnaKategori(kategori) {
+      return WARNA_KATEGORI[kategori] || '#a855f7';
+    }
+
     let allData = [];
     let filterTipe = 'all';
     let chartInstance = null;
@@ -128,6 +146,9 @@
           ? 'px-3.5 py-1.5 rounded-full bg-emerald-500 text-white'
           : 'px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800';
       });
+      document.getElementById('chartTitle').textContent = tipe === 'pemasukan'
+        ? 'Ringkasan Kategori Pemasukan'
+        : 'Ringkasan Kategori Pengeluaran';
       renderAll();
     }
 
@@ -175,15 +196,21 @@
       } else {
         listEl.innerHTML = filtered.map(item => {
           const isMasuk = item.tipe === 'pemasukan';
+          const warna = getWarnaKategori(item.kategori);
           const tgl = new Date(item.tanggal).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
           return `
-            <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between" style="border-left: 4px solid ${warna};">
               <div>
                 <p class="font-semibold text-sm">${item.keterangan}</p>
-                <p class="text-xs text-slate-400">${item.kategori} • ${tgl}</p>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="background-color: ${warna}22; color: ${warna};">
+                    ${item.kategori}
+                  </span>
+                  <span class="text-xs text-slate-400">${tgl}</span>
+                </div>
               </div>
               <div class="flex items-center gap-3">
-                <span class="font-bold text-sm ${isMasuk ? 'text-emerald-500' : 'text-rose-500'}">
+                <span class="font-bold text-sm" style="color: ${warna};">
                   ${isMasuk ? '+' : '-'}Rp${Number(item.nominal).toLocaleString('id-ID')}
                 </span>
                 <button onclick="hapusData(${item.id})" class="text-xs text-slate-400 hover:text-rose-500">🗑️</button>
@@ -196,12 +223,16 @@
     }
 
     function renderChart(data) {
-      const keluar = data.filter(d => d.tipe === 'pengeluaran');
+      const targetData = filterTipe === 'all'
+        ? data.filter(d => d.tipe === 'pengeluaran')
+        : data;
+
       const map = {};
-      keluar.forEach(d => { map[d.kategori] = (map[d.kategori] || 0) + Number(d.nominal); });
+      targetData.forEach(d => { map[d.kategori] = (map[d.kategori] || 0) + Number(d.nominal); });
 
       const labels = Object.keys(map);
       const values = Object.values(map);
+      const colors = labels.map(kat => getWarnaKategori(kat));
       const ctx = document.getElementById('kategoriChart').getContext('2d');
 
       if (chartInstance) chartInstance.destroy();
@@ -211,9 +242,7 @@
           labels: labels.length ? labels : ['Belum ada data'],
           datasets: [{
             data: values.length ? values : [1],
-            backgroundColor: values.length
-              ? ['#10b981', '#f43f5e', '#3b82f6', '#f59e0b', '#8b5cf6', '#64748b']
-              : ['#334155'],
+            backgroundColor: values.length ? colors : ['#334155'],
             borderWidth: 0
           }]
         },
@@ -223,7 +252,10 @@
           plugins: {
             legend: {
               position: 'right',
-              labels: { color: document.documentElement.classList.contains('dark') ? '#cbd5e1' : '#334155', font: { size: 11 } }
+              labels: {
+                color: document.documentElement.classList.contains('dark') ? '#cbd5e1' : '#334155',
+                font: { size: 11 }
+              }
             }
           }
         }
