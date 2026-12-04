@@ -36,14 +36,7 @@
   <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
     <!-- Kartu Saldo -->
     <section class="rounded-2xl p-5 bg-gradient-to-br from-emerald-900 to-slate-900 text-white shadow-lg border border-emerald-700/40">
-      <div class="flex items-center justify-between mb-1">
-        <span class="text-xs uppercase tracking-wider text-emerald-200/80">Sisa Saldo</span>
-        <select id="filterWaktu" onchange="renderAll()" class="bg-slate-800/80 text-xs rounded-lg px-2.5 py-1 border border-slate-700 text-slate-200 outline-none">
-          <option value="all">Semua Waktu</option>
-          <option value="today">Hari Ini</option>
-          <option value="month">Bulan Ini</option>
-        </select>
-      </div>
+      <span class="text-xs uppercase tracking-wider text-emerald-200/80">Sisa Saldo</span>
       <div id="saldoText" class="text-3xl font-extrabold tracking-tight my-2">Rp0</div>
       <div class="grid grid-cols-2 gap-3 pt-3 border-t border-white/10 text-sm">
         <div>
@@ -57,15 +50,15 @@
       </div>
     </section>
 
-    <!-- Grafik Kategori -->
+    <!-- Grafik Arus Kas per Kategori -->
     <section class="rounded-2xl p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-      <h2 id="chartTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Ringkasan Kategori Pengeluaran</h2>
-      <div class="h-48 flex items-center justify-center">
+      <h2 id="chartTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Arus Kas per Kategori</h2>
+      <div class="h-44 flex items-center justify-center">
         <canvas id="kategoriChart"></canvas>
       </div>
     </section>
 
-    <!-- Pencarian & Filter -->
+    <!-- Pencarian & Filter Tipe -->
     <section class="space-y-2.5">
       <input id="searchInput" oninput="renderAll()" type="text" placeholder="🔍 Cari transaksi (misal: Jajan, Kopi, Gaji)..."
         class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm outline-none focus:border-emerald-500" />
@@ -104,16 +97,16 @@
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxo9d-hq7LlDREH0eDQOZ3CJCRUl62ajDNHDvkSJBXEKYdR8QlF6pEFG4SuqoJKc95T/exec';
 
     const WARNA_KATEGORI = {
-      'Makan & Minum': '#f43f5e',       // Merah Muda / Rose
-      'Transportasi': '#3b82f6',        // Biru
-      'Belanja': '#f59e0b',             // Kuning / Amber
-      'Tagihan & Utilitas': '#8b5cf6',  // Ungu
-      'Tabungan & Sedekah': '#06b6d4',  // Cyan
-      'Lainnya': '#94a3b8',             // Abu-abu Slate
-      'Gaji': '#10b981',                // Hijau Emerald
-      'Bonus': '#84cc16',               // Hijau Lime
-      'Usaha': '#14b8a6',               // Teal
-      'Pemasukan Lain': '#22c55e'       // Hijau Terang
+      'Makan & Minum': '#f43f5e',
+      'Transportasi': '#3b82f6',
+      'Belanja': '#f59e0b',
+      'Tagihan & Utilitas': '#8b5cf6',
+      'Tabungan & Sedekah': '#06b6d4',
+      'Lainnya': '#94a3b8',
+      'Gaji': '#10b981',
+      'Bonus': '#84cc16',
+      'Usaha': '#14b8a6',
+      'Pemasukan Lain': '#22c55e'
     };
 
     function getWarnaKategori(kategori) {
@@ -146,50 +139,56 @@
           ? 'px-3.5 py-1.5 rounded-full bg-emerald-500 text-white'
           : 'px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800';
       });
-      document.getElementById('chartTitle').textContent = tipe === 'pemasukan'
-        ? 'Ringkasan Kategori Pemasukan'
-        : 'Ringkasan Kategori Pengeluaran';
+
+      const judulChart = {
+        all: 'Arus Kas per Kategori',
+        pengeluaran: 'Rincian Pengeluaran',
+        pemasukan: 'Sumber Pemasukan'
+      };
+      document.getElementById('chartTitle').textContent = judulChart[tipe];
       renderAll();
     }
 
     async function loadData() {
+      if (!SCRIPT_URL.startsWith('https://script.google.com/')) {
+        document.getElementById('syncStatus').innerHTML =
+          '<span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span> SCRIPT_URL belum diisi';
+        renderAll();
+        return;
+      }
+
       try {
-        const res = await fetch(SCRIPT_URL);
-        allData = await res.json();
+        const res = await fetch(SCRIPT_URL, { redirect: 'follow' });
+        const json = await res.json();
+        allData = Array.isArray(json) ? json : [];
         document.getElementById('syncStatus').innerHTML =
           '<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Tersinkron';
         renderAll();
       } catch (e) {
         document.getElementById('syncStatus').innerHTML =
           '<span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span> Gagal memuat data';
+        renderAll();
       }
     }
 
     function getFilteredData() {
-      const waktu = document.getElementById('filterWaktu').value;
       const q = document.getElementById('searchInput').value.toLowerCase();
-      const now = new Date();
-      const todayStr = now.toISOString().slice(0, 10);
-      const monthStr = now.toISOString().slice(0, 7);
-
       return allData.filter(item => {
-        if (waktu === 'today' && !String(item.tanggal).startsWith(todayStr)) return false;
-        if (waktu === 'month' && !String(item.tanggal).startsWith(monthStr)) return false;
         if (filterTipe !== 'all' && item.tipe !== filterTipe) return false;
-        if (q && !item.keterangan.toLowerCase().includes(q) && !item.kategori.toLowerCase().includes(q)) return false;
+        if (q && !String(item.keterangan).toLowerCase().includes(q) && !String(item.kategori).toLowerCase().includes(q)) return false;
         return true;
       });
     }
 
     function renderAll() {
-      const filtered = getFilteredData();
-      const masuk = filtered.filter(d => d.tipe === 'pemasukan').reduce((a, b) => a + Number(b.nominal), 0);
-      const keluar = filtered.filter(d => d.tipe === 'pengeluaran').reduce((a, b) => a + Number(b.nominal), 0);
+      const masuk = allData.filter(d => d.tipe === 'pemasukan').reduce((a, b) => a + Number(b.nominal), 0);
+      const keluar = allData.filter(d => d.tipe === 'pengeluaran').reduce((a, b) => a + Number(b.nominal), 0);
 
       document.getElementById('saldoText').textContent = 'Rp' + (masuk - keluar).toLocaleString('id-ID');
       document.getElementById('masukText').textContent = 'Rp' + masuk.toLocaleString('id-ID');
       document.getElementById('keluarText').textContent = 'Rp' + keluar.toLocaleString('id-ID');
 
+      const filtered = getFilteredData();
       const listEl = document.getElementById('listTransaksi');
       if (filtered.length === 0) {
         listEl.innerHTML = '<div class="text-center text-xs text-slate-400 py-8">Belum ada transaksi</div>';
@@ -223,12 +222,10 @@
     }
 
     function renderChart(data) {
-      const targetData = filterTipe === 'all'
-        ? data.filter(d => d.tipe === 'pengeluaran')
-        : data;
-
       const map = {};
-      targetData.forEach(d => { map[d.kategori] = (map[d.kategori] || 0) + Number(d.nominal); });
+      data.forEach(d => {
+        map[d.kategori] = (map[d.kategori] || 0) + Number(d.nominal);
+      });
 
       const labels = Object.keys(map);
       const values = Object.values(map);
@@ -296,7 +293,7 @@
       let csv = 'Tanggal,Jenis,Kategori,Keterangan,Nominal\n';
       allData.forEach(item => {
         const tgl = new Date(item.tanggal).toLocaleString('id-ID');
-        csv += `"${tgl}",${item.tipe},${item.kategori},"${item.keterangan.replace(/"/g, '""')}",${item.nominal}\n`;
+        csv += `"${tgl}",${item.tipe},${item.kategori},"${String(item.keterangan).replace(/"/g, '""')}",${item.nominal}\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv' });
       const a = document.createElement('a');
